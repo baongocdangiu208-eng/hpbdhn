@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật Bố Yêu 💚</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f7faf7;
+            --pastel-green: #e8f5e9;
+            --primary-green: #4caf50;
+            --dark-green: #1b5e20;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Hiệu ứng lá rơi */
+        .leaf {
+            position: fixed;
+            top: -50px;
+            z-index: 999;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Màn hình khởi đầu - Phong bì */
+        #start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+
+        .envelope {
+            width: 140px;
+            height: 90px;
+            background: #fff;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: -65px; left: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 65px solid #fff;
+        }
+
+        .heart {
+            position: absolute;
+            top: -10px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 25px;
+        }
+
+        .btn-open {
+            padding: 12px 30px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Container chính */
+        #main-container {
+            display: none;
+            width: 92%;
+            max-width: 450px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chữ chạy xuyên suốt trên đầu */
+        .marquee-header {
+            background: var(--pastel-green);
+            color: var(--dark-green);
+            padding: 10px 0;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            display: none;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        .marquee-header span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 10s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Nội dung thư */
+        .content-scroll {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        .content-scroll::-webkit-scrollbar { width: 0; }
+
+        .intro-text {
+            font-size: 1.2rem;
+            color: var(--dark-green);
+            font-weight: 600;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .letter-text {
+            text-align: left;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            white-space: pre-line;
+            color: #444;
+            display: none;
+        }
+
+        .highlight { color: var(--dark-green); font-weight: 700; }
+
+        #canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .cake { font-size: 50px; margin: 20px 0; display: none; }
+        
+        .outro {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: var(--dark-green);
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- MÀN HÌNH 1 -->
+    <div id="start-screen">
+        <h3 style="color: var(--dark-green); margin-bottom: 20px;">💚 Có một lá thư dành cho Bố Yêu</h3>
+        <div class="envelope" onclick="moThu()">
+            <div class="heart">📩</div>
+        </div>
+        <button class="btn-open" onclick="moThu()">MỞ THƯ</button>
+    </div>
+
+    <!-- MÀN HÌNH 2 -->
+    <div id="main-container" style="display: none;">
+        <!-- Chữ chạy xuyên suốt -->
+        <div class="marquee-header" id="marquee">
+            <span>🎂 Chúc mừng sinh nhật Bố Yêu! 🎂 Chúc mừng sinh nhật Bố Yêu! 🎂</span>
+        </div>
+
+        <div class="content-scroll" id="scroll-box">
+            <div id="intro1" class="intro-text">💚 Gửi Bố Yêu...</div>
+            
+            <div id="letter-content" class="letter-text"></div>
+
+            <div id="outro1" class="intro-text" style="margin-top: 30px;">💚 Gia đình mình sẽ luôn ở bên bố.</div>
+            <div id="cake" class="cake">🎂✨</div>
+            <div id="outro2" class="outro">Con yêu bố rất nhiều. 💚</div>
+            <div style="height: 40px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Hiệu ứng lá rơi
+        function createLeaf() {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            leaf.innerHTML = ['🍃', '🌿', '🍀'][Math.floor(Math.random()*3)];
+            leaf.style.left = Math.random() * 100 + 'vw';
+            leaf.style.fontSize = Math.random() * 20 + 10 + 'px';
+            leaf.style.animationDuration = Math.random() * 3 + 2 + 's';
+            leaf.style.opacity = Math.random();
+            document.body.appendChild(leaf);
+            setTimeout(() => leaf.remove(), 5000);
+        }
+        setInterval(createLeaf, 400);
+
+        const text = `**💚 Gửi Bố Yêu 💚**
+
+Hôm nay là một ngày thật đặc biệt, là sinh nhật của người đàn ông tuyệt vời nhất trong gia đình mình.
+
+Cảm ơn bố vì đã luôn là chỗ dựa vững chắc của cả gia đình. Dù có những lúc mệt mỏi hay áp lực, bố vẫn luôn cố gắng để gia đình mình có một cuộc sống đủ đầy và bình yên.
+
+Con luôn trân trọng tất cả những điều bố đã làm cho gia đình, cho mẹ và cho 2 chị em con. 
+
+Bước sang tuổi **45**, con chỉ mong bố luôn thật mạnh khỏe, vui vẻ, công việc thuận lợi và mỗi ngày đều có thật nhiều tiếng cười. Mong bố sẽ luôn giữ gìn sức khỏe để còn đồng hành cùng gia đình mình trên thật nhiều chặng đường phía trước.
+
+Con cũng mong gia đình mình sẽ mãi luôn yêu thương, đùm bọc và ở bên nhau như bây giờ. Chỉ cần cả nhà luôn khỏe mạnh và hạnh phúc thì với con, đó đã là điều quý giá nhất.
+
+Cảm ơn bố vì tất cả những hy sinh, những vất vả và tình yêu thương mà bố đã âm thầm dành cho gia đình mình suốt hành trình mình bên nhau.
+
+Mong tuổi mới sẽ mang đến cho bố thật nhiều sức khỏe, bình an, niềm vui và thật nhiều hạnh phúc.
+
+**Cảm ơn bố vì đã luôn là mái nhà bình yên nhất của gia đình mình.**
+
+** Cả nhà yêu bố . 💚**`;
+
+        async function moThu() {
+            document.getElementById('start-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-screen').style.display = 'none';
+                document.getElementById('main-container').style.display = 'flex';
+                document.getElementById('marquee').style.display = 'block';
+                chayHieuUng();
+            }, 800);
+        }
+
+        async function chayHieuUng() {
+            const wait = (ms) => new Promise(r => setTimeout(r, ms));
+            
+            // Hiện "Gửi Bố Yêu..."
+            const i1 = document.getElementById('intro1');
+            i1.style.display = 'block';
+            await wait(2000);
+            i1.style.display = 'none';
+
+            // Gõ chữ lá thư
+            const letterDiv = document.getElementById('letter-content');
+            letterDiv.style.display = 'block';
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<span class="highlight">$1</span>');
+            
+            let charIndex = 0;
+            const scrollBox = document.getElementById('scroll-box');
+
+            function type() {
+                if (charIndex < formattedText.length) {
+                    if (formattedText.charAt(charIndex) === '<') {
+                        let endTag = formattedText.indexOf('>', charIndex);
+                        letterDiv.innerHTML += formattedText.substring(charIndex, endTag + 1);
+                        charIndex = endTag + 1;
+                    } else {
+                        letterDiv.innerHTML += formattedText.charAt(charIndex);
+                        charIndex++;
+                    }
+                    scrollBox.scrollTop = scrollBox.scrollHeight;
+                    setTimeout(type, 35);
+                } else {
+                    hienKetThuc();
+                }
+            }
+            type();
+        }
+
+        async function hienKetThuc() {
+            const wait = (ms) => new Promise(r => setTimeout(r, ms));
+            await wait(2000);
+            document.getElementById('outro1').style.display = 'block';
+            await wait(1500);
+            document.getElementById('cake').style.display = 'block';
+            document.getElementById('outro2').style.display = 'block';
+            startFireworks();
+        }
+
+        // Pháo hoa Canvas
+        function startFireworks() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+
+            class P {
+                constructor(x,y,c) {
+                    this.x=x; this.y=y; this.c=c;
+                    this.v={x:(Math.random()-0.5)*5, y:(Math.random()-0.5)*5};
+                    this.a=1;
+                }
+                draw() {
+                    ctx.globalAlpha=this.a; ctx.beginPath();
+                    ctx.arc(this.x,this.y,2,0,Math.PI*2);
+                    ctx.fillStyle=this.c; ctx.fill();
+                }
+                update() { this.x+=this.v.x; this.y+=this.v.y; this.a-=0.01; }
+            }
+
+            function animate() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                if(Math.random()<0.05) {
+                    let x=Math.random()*canvas.width, y=Math.random()*canvas.height/2;
+                    let c=`hsl(${Math.random()*360},50%,50%)`;
+                    for(let i=0;i<30;i++) particles.push(new P(x,y,c));
+                }
+                particles.forEach((p,i)=>{
+                    if(p.a<=0) particles.splice(i,1);
+                    else { p.update(); p.draw(); }
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
